@@ -110,7 +110,7 @@ goods_name=test&mch_id=400002002&mch_order_no=1671181335607&notify_url=http://ww
 
 **Header：**
 |参数名|必选|类型|说明|
-| ------------ | ------------ | ------------ | ------------ | ------------ |
+| ------------ | ------------ | ------------ | ------------ |
 |Content-Type|是|string |application/x-www-form-urlencoded|
 
 
@@ -118,7 +118,7 @@ goods_name=test&mch_id=400002002&mch_order_no=1671181335607&notify_url=http://ww
 **需要返回json数据，务必填上 version=1.0，用curl形式请求**
 
 
-**参数定义如下    **
+**参数定义如下**
 |参数值|参数名|类型|是否必填|说明|
 | ------------ | ------------ | ------------ | ------------ | ------------ |
 |version|版本号|String|N|需同步返回JSON 必填，固定值 1.0|
@@ -136,11 +136,11 @@ goods_name=test&mch_id=400002002&mch_order_no=1671181335607&notify_url=http://ww
 |sign_type|签名方式|String|Y|固定值 MD5，不参与签名|
 |sign|签名|String|Y|不参与签名|
 
-**请求参数签名串（bank_code只有网银通道才需要，其他通道一定不能填）: **
+**请求参数签名串（bank_code只有网银通道才需要，其他通道一定不能填）:**
 goods_name=test&mch_id=977977111&mch_order_no=20210422130900&mch_return_msg=test&notify_url=http://mll168.natapp1.cc/paytest/localhostB2C&H5/Notify_Url.jsp&order_date=2021-04-22 13:09:00&page_url=https://wwww.baidu.com&pay_type=101&trade_amount=100&version=1.0&key=xxx
 
 **请求参数：**
-**参数为空不参与签名也不需要提交该参数**
+参数为空不参与签名也不需要提交该参数
 {goods_name=test, mch_id=977977111, mch_order_no=20210422130900, mch_return_msg=test, notify_url=http://mll168.natapp1.cc/paytest/localhostB2C&H5/Notify_Url.jsp, order_date=2021-04-22 13:09:00, page_url=https://wwww.baidu.com, pay_type=101, sign=c387149b46ccf169d83b2a16b2ce1755, sign_type=MD5, trade_amount=100, version=1.0}
 
 **同步返回**

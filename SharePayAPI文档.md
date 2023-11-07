@@ -103,7 +103,7 @@ goods_name=test&mch_id=400002002&mch_order_no=1671181335607&notify_url=http://ww
 
 
 # 代收下单
-**交易请求地址：https://czfk.aaglbpay.com/payin/web**
+**交易请求地址：**
 
 **请求方式**
 - POST

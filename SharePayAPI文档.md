@@ -1,33 +1,29 @@
 ![](https://raw.githubusercontent.com/shareP188/document/4f1c785ca9adeb9f672d7cf5722ac6d8568916ee/logo.svg)
 
 # 加密规则
-**1.将所有需要签名的字段按照 ASCII 码从小到大进行排序，并按照按照 k=v&k=v 的格式拼接字符串，并在字符串后面拼接商户私钥用 &key=x 进行拼接，生成待签名 queryString 字符串。**
+**1.将所有需要签名的字段按照 ASCII 码从小到大进行排序，并按照 key=value&key=value 的格式拼接字符串，最后在字符串后面拼接商户密钥用 &key=x 进行拼接，生成待签名 signStr 字符串。**
 
-**2.对生成的 queryString 字符串进行 MD5 签名，得到小写签名串。**
+**2.对生成的 signStr 字符串进行 MD5 签名，得到小写签名值。**
 
-**3.除了sign和sign_type以外不为空的参数都需要参与签名(注意：回调以及同步响应的签名方法参数名称为signType)**
+**3.除了 sign 以外所有不为空的参数都需要参与签名。**
 
 **加密示例**
 
 **加密前串排序如下：**
-goods_name=test&mch_id=MTMxMTcyMjEx&mch_order_no=AA20230411130974&mch_return_msg=test&notify_url=https://localhost:8080/notify&order_date=2023-04-13 13:09:00&page_url=https://wwww.baidu.com&pay_type=101&trade_amount=100&key=af9b1992d9b34a9abd8bb5ce2595f2c8
+goods_name=test&mch_id=MTE4MDAxMDAx&mch_order_no=AA20230411130974&mch_return_msg=test&notify_url=https://localhost:8080/notify&order_date=2023-04-13 13:09:00&page_url=https://wwww.baidu.com&pay_type=YS_INR_IN&trade_amount=100&key=3db8ef6650b247f6be3e1937a19143f6
 
 
 
 **加密结果：**
-219b5ab1d55c331110bb51bc80196b32
+e5f9c44e66422faf8331d42b715091df
 
 
 # 代收下单
 **接口请求地址：/pay/create**
 
-**请求方式**
-- POST
+**请求方式：POST**
 
-**Header：**
-|参数名|必选|类型|说明|
-| ------------ | ------------ | ------------ | ------------ |
-|Content-Type|是|string |application/x-www-form-urlencoded|
+**请求头：application/x-www-form-urlencoded**
 
 
 **参数定义如下**
@@ -47,55 +43,54 @@ goods_name=test&mch_id=MTMxMTcyMjEx&mch_order_no=AA20230411130974&mch_return_msg
 |sign|签名|String|Y|不参与签名|
 
 **请求参数签名串（bank_code只有网银通道才需要，其他通道一定不能填）:**
-goods_name=test&mch_id=MTMxMTcyMjEx&mch_order_no=AA20230411130974&mch_return_msg=test&notify_url=https://localhost:8080/notify&order_date=2023-04-13 13:09:00&page_url=https://wwww.baidu.com&pay_type=101&trade_amount=100&key=af9b1992d9b34a9abd8bb5ce2595f2c8
+goods_name=test&mch_id=MTE4MDAxMDAx&mch_order_no=AA20230411130974&mch_return_msg=test&notify_url=https://localhost:8080/notify&order_date=2023-04-13 13:09:00&page_url=https://wwww.baidu.com&pay_type=YS_INR_IN&trade_amount=100&key=3db8ef6650b247f6be3e1937a19143f6
 
-**请求参数：**
-参数为空不参与签名也不需要提交该参数
-{goods_name=test, mch_id=MTMxMTcyMjEx, mch_order_no=AA20230411130974, mch_return_msg=test, notify_url=https://localhost:8080/notify, order_date=2023-04-13 13:09:00, page_url=https://wwww.baidu.com, pay_type=101, sign=219b5ab1d55c331110bb51bc80196b32, trade_amount=100}
+**请求参数示例：**
+参数值为空不参与签名也不需要提交该参数
+
+```
+{goods_name=test, mch_id=MTE4MDAxMDAx, mch_order_no=AA20230411130974, mch_return_msg=test, notify_url=https://localhost:8080/notify, order_date=2023-04-13 13:09:00, page_url=https://wwww.baidu.com, pay_type=YS_INR_IN, trade_amount=100, sign=e5f9c44e66422faf8331d42b715091df}
+
+```
 
 **同步返回**
 |参数值|参数名|类型|是否必填|说明|
 | ------------ | ------------ | ------------ | ------------ | ------------ |
-|respCode|响应状态|String|Y|SUCCESS：响应成功 FAIL:响应失败|
-|tradeMsg|响应失败原因|String|Y|响应成功时为 request success|
-|respCode为SUCCESS才返回下列值|
-|signType|签名方式|String|Y|MD5 不参与签名|
+|code|响应码|String|Y|SUCCESS：响应成功,FAIL:响应失败|
+|message|响应说明|String|Y|响应说明|
+|code为SUCCESS才返回下列值|
 |sign|签名|String|Y|不参与签名|
 |mchId|商户号|String|Y|商户号|
-|mchOrderNo|商家订单号|String	|Y|商家订单号|
+|mchOrderNo|商家订单号|String|Y|商家订单号|
 |oriAmount|实际金额|String|Y|实际金额，与订单金额一致|
 |tradeAmount|订单金额|String|Y|订单金额|
 |orderDate|订单时间|String|Y|订单时间|
 |orderNo|平台转账单号|String|Y|平台转账单号|
 |tradeResult|下单状态|String|Y|1下单成功，其他失败|
-|payInfo|付款链接|String|Y|付款链接|
+|payUrl|付款链接|String|Y|付款链接|
 
 同步响应JSON参数：
  ``` 
  {
-  "signType": "MD5",
-  "sign": "4ba90c98783a04d2dff2a032148d6d2b",
-  "respCode": "SUCCESS",
+  "sign": "e90c35905184da738ef45d5caecf288a",
+  "code": "SUCCESS",
   "tradeResult": "1",
   "tradeMsg": "request success",
-  "mchId": "123456789",
-  "mchOrderNo": "2021-04-13 17:32:28",
-  "oriAmount": "100",
-  "tradeAmount": "100",
-  "orderDate": "2021-04-13 17:32:28",
-  "orderNo": "300001033",
-  "payInfo": "https://www.baidu.com"
+  "mchId": "MTMxMTcyMjEx",
+  "mchOrderNo": "20231103212029062373",
+  "tradeAmount": "101",
+  "orderDate": "2023-11-03 21:20:29",
+  "orderNo": "3000004773",
+  "payUrl": "https://www.baidu.com&tradeAmount"
 } 
 
  ```
 
 
 
-**同步响应签名验证源串形式：**
-code=SUCCESS&mchId=MTMxMTcyMjEx&mchOrderNo=20231103212029062373&message=request success&orderDate=2023-11-03 21:20:29&orderNo=3000004773&payUrl=https://api-india.deshengpay.vip/gataway/confirm/580215/3000004773&tradeAmount=101&tradeResult=1&key=af9b1992d9b34a9abd8bb5ce2595f2c8
+**同步响应签名校验源串示例：**
+code=SUCCESS&mchId=MTMxMTcyMjEx&mchOrderNo=20231103212029062373&message=request success&orderDate=2023-11-03 21:20:29&orderNo=3000004773&payUrl=https://www.baidu.com&tradeAmount=101&tradeResult=1&key=af9b1992d9b34a9abd8bb5ce2595f2c8
 
-**注1：(xxx为代收密钥，在商户后台-商户信息可以获取到)**
-**注2:（参数为空不参与签名也不需要提交该参数）**
 
 # 代收通知
 **订单在支付成功之后，会发送异步支付成功的通知，支付结果需根据后台通知为准。**
@@ -103,42 +98,41 @@ code=SUCCESS&mchId=MTMxMTcyMjEx&mchOrderNo=20231103212029062373&message=request 
 **异步通知在处理成功之后需要向平台返回“success”，平台收到 success 后将不会再发送通知。**
 
 
-**异步通知参数**
+**代收通知参数**
 |参数值|参数名|类型|是否必填|说明|
 | ------------ | ------------ | ------------ | ------------ | ------------ |
 |tradeResult|订单状态|String|Y|1：支付成功|
 |mchId|商户号|String|Y||
 |mchOrderNo|商家订单号|String|Y||
-|oriAmount|原始订单金额|String|Y|商家上传的订单金额|
-|amount|交易金额|String|Y|实际支付金额|
+|amount|交易金额|String|Y|交易金额|
 |orderDate|订单时间|String|Y||
 |orderNo|平台支付订单号|String|Y|
 |merRetMsg|透传参数|String|N|下单时未提交则无需参与签名|
-|signType|签名方式|String|Y|不参与签名|
 |sign|签名|String|Y|不参与签名|
 
 **例如，返回数据post的form形式**
 
-amount=50.00&mchId=103001001&mchOrderNo=1685122961&orderDate=2023-05-25 15:25:05&orderNo=7244543042574482&oriAmount=50.00&tradeResult=1&key=a3a0b75ae9964c7ab08d8b8125cb6715
+```
+
+{tradeResult=1, amount=100.00, mchId=MTMxMTcyMjEx, orderNo=3000004751, mchOrderNo=AA20230411130976, merRetMsg=test, sign=7283b846f26612337cf5407eb333ecfa, orderDate=2023-09-28 21:40:18}
+
+```
+
+**代收异步通知签名校验源串示例：**
+amount=100.00&mchId=MTMxMTcyMjEx&mchOrderNo=AA20230411130976&merRetMsg=test&orderDate=2023-09-28 21:40:18&orderNo=3000004751&tradeResult=1&key=af9b1992d9b34a9abd8bb5ce2595f2c8
 
 
 # 代付下单
 
-**代付请求地址:**
-**请求方式**
-- POST
+**接口请求地址：/pay/remit**
 
-**Header：**
-|参数名|必选|类型|说明|
-| ------------ | ------------ | ------------ | ------------ |
-|Content-Type|是|string |application/x-www-form-urlencoded|
+**请求方式：POST**
 
-**返回json数据，用curl形式请求**
+**请求头：application/x-www-form-urlencoded**
 
 **请求参数**
 |参数值|参数名|类型|是否必填|说明|
 | ------------ | ------------ | ------------ | ------------ | ------------ |
-|sign_type|签名方式|String|Y|固定值MD5，不参与签名|
 |sign|签名|String|Y|不参与签名|
 |mch_id|商户代码|String|Y|平台分配唯一|
 |mch_transferId|商家转账订单号|String|Y|保证每笔订单唯一|
@@ -152,11 +146,10 @@ amount=50.00&mchId=103001001&mchOrderNo=1685122961&orderDate=2023-05-25 15:25:05
 |receiver_telephone|收款人手机号码|String|N|若填写则需参与签名(肯尼亚、加纳、埃及代付必填)|
 |以下参数仅**巴西PIX代付、加纳代付、玻利维亚代付、危地马拉代付**需要填写|
 |document_type|密钥类型|String|N|PIX填写(CPF,CNPJ,PHONE, EMAIL,EVP)**请注意！！！账号是CPF税号这里就填CPF、是手机号就填PHONE、是邮箱就填EMAIL！！！**<br><br>**加纳**手机号代付填写运营商，常用运营商：MTN、Vodafone、AirtelTigo大小写敏感(可根据实际情况传值)<br>注：加纳手机号代付银行编码(bank_code)填写GHSMTN <br><br>危地马拉 Monetaria、Ahorro、Préstamo、Tarjeta de crédito 这是必须的|
-|document_id|巴西证件号码|String|N|** 巴西代付 填 CPF 账号** <br><br>**加纳银行代付**填写身份证号码（必填）<br><br>  **玻利维亚代付** 收款人身份证号CI
-|
+|document_id|巴西证件号码|String|N|** 巴西代付 填 CPF 账号** <br><br>**加纳银行代付**填写身份证号码（必填）<br><br>  **玻利维亚代付** 收款人身份证号CI|
 |以下参数仅欧美代付需要填写|
 |aba|美国金融机构识别码|String|N|ABA中转号码，也称为ABA路由或路由传输号码，用于识别特定的美国金融机构，并出现在标准支票上。它是每个银行的9位数字地址|
-|bank_address |银行地址|String|N|银行地址|
+|bank_address|银行地址|String|N|银行地址|
 |user_address|收款人地址|String|N|收款人地址|
 
 **特别提醒**
@@ -169,15 +162,21 @@ amount=50.00&mchId=103001001&mchOrderNo=1685122961&orderDate=2023-05-25 15:25:05
 - 危地马拉代付银行代付额外所需参数为(document_type)
 
 **请求参数签名串(如果非必填参数，只要提交的也要参与签名):**
-apply_date=2020-12-01 11:33:59&back_url=http://www.baidu.com/notify.jsp&bank_code=ABB&mch_id=123456666&mch_transferId=20201201113359&receive_account=12345678901010101&receive_name=testmay&transfer_amount=10000&key=xxx
+apply_date=2023-08-23 11:33:59&back_url=http://www.baidu.com/notify.jsp&bank_code=IDPT0001&mch_id=MTMxMTcyMjEx&mch_transferId=20201201113326&receive_account=12345678901010106&receive_name=testmay&remark=IFSC0234567&transfer_amount=20&key=af9b1992d9b34a9abd8bb5ce2595f2c8
+
+**请求参数示例**
+
+```
+{bank_code=IDPT0001, apply_date=2023-08-23 11:33:59, receive_account=12345678901010106, transfer_amount=20, back_url=20201201113319, receive_name=testmay, sign=c896803b8d8c1e9a756cd8d5a1810af9, remark=IFSC0234567, mch_id=MTMxMTcyMjEx, mch_transferId=20201201113326}
+
+```
 
 **代付请求同步响应返回 json 数据**
 |参数值|参数名|类型|是否必填|说明|
 | ------------ | ------------ | ------------ | ------------ | ------------ |
-|respCode|响应状态|String|Y|SUCCESS：响应成功 FAIL:响应失败|
-|errorMsg|响应失败原因|String|Y|响应成功时为 null|
+|code|响应码|String|Y|SUCCESS：响应成功,FAIL:响应失败|
+|message|响应信息|String|Y|响应信息|
 |以下参数只有响应成功才有值|
-|signType|签名方式|String|Y|MD5 不参与签名|
 |sign|签名|String|Y|不参与签名|
 |mchId|商户代码|String|Y|商户代码|
 |merTransferId|商家转账单号|String|Y|商家转账单号|
@@ -190,16 +189,15 @@ apply_date=2020-12-01 11:33:59&back_url=http://www.baidu.com/notify.jsp&bank_cod
 
  ``` 
  {
-  "signType": "MD5",
-  "sign": "cd45a585e2cf3ff687e21dd0e05ced6d",
-  "respCode": "SUCCESS",
-  "mchId": "123123666",
-  "merTransferId": "20190701170443",
-  "transferAmount": "50",
-  "applyDate": "2019-07-01 17:04:43",
-  "tradeNo": "8801029",
+  "sign": "444cb4e0a50e6ffd81c051c45d5bc46f",
+  "code": "SUCCESS",
+  "mchId": "MTMxMTcyMjEx",
+  "merTransferId": "20201201113326",
+  "transferAmount": "20",
+  "applyDate": "2023-08-23 11:33:59",
+  "tradeNo": "41350002112",
   "tradeResult": "0",
-  "errorMsg": null
+  "message": created
 } 
 
  ```
@@ -211,55 +209,62 @@ apply_date=2020-12-01 11:33:59&back_url=http://www.baidu.com/notify.jsp&bank_cod
 **- 异步通知在处理成功之后需要向平台返回“success”，平台收到 success 后将不会再发送通知。**
 
 
-**异步通知参数**
+**代付通知参数**
 |参数值|参数名|类型|是否必填|说明|
 | ------------ | ------------ | ------------ | ------------ | ------------ |
-|tradeResult|订单状态|String|Y|1:代付成功<br/>2:代付失败|
+|tradeResult|订单状态|String|Y|1:代付成功<br/>2:代付失败,以该状态码判断实际代付状态|
 |merTransferId|商家转账单号|String|Y|代付使用的转账单号|
 |merNo|商户代码|String|Y|平台分配唯一|
 |tradeNo|平台订单号|String|Y|平台唯一|
 |transferAmount|代付金额|String|Y|元为单位保留俩位小数|
 |applyDate|订单时间|String|Y|订单时间|
-|version|版本号|String|Y|默认1.0|
-|respCode|回调状态|String|Y|默认SUCCESS|
+|code|回调状态|String|Y|默认SUCCESS,此值不代表实际业务状态|
 |sign|签名|String|N|不参与签名|
-|signType|签名方式|String|N|MD5 不参与签名|
 
 **例如，返回数据post的form形式**
 
-tradeResult=1&merTransferId=20201201113359&merNo=123456666&tradeNo=3000025&transferAmount=10000.00&sign=0f919e357c71c7013665e253cf1d4be7&signType=MD5&applyDate=2020-12-0111:33:59&version=1.0&respCode=SUCCESS
+```
+{tradeResult=1, code=SUCCESS, merTransferId=20201201113326, merNo=MTMxMTcyMjEx, tradeNo=41350002112, transferAmount=20.00, sign=2da7aa7254e6dba80d1a24a38b00fd5c, applyDate=2023-08-23 11:33:59}
+
+```
+
+**代付异步通知签名校验源串示例：**
+applyDate=2023-08-23 11:33:59&code=SUCCESS&merNo=MTMxMTcyMjEx&merTransferId=20201201113326&tradeNo=41350002112&tradeResult=1&transferAmount=20.00&key=af9b1992d9b34a9abd8bb5ce2595f2c8
 
 
 # 代付查询
 
-**代付查询地址:**
-**请求方式**
-- POST
+**接口请求地址：/query/remit**
 
-**Header：**
-|参数名|必选|类型|说明|
-| ------------ | ------------ | ------------ | ------------ | ------------ |
-|Content-Type|是|string |application/x-www-form-urlencoded|
+**请求方式：POST**
 
-**代付在代付成功未收到后台通知可调用此接口进行代付支付状态查询，**
+**请求头：application/x-www-form-urlencoded**
+
+**在代付成功未收到后台通知可调用此接口进行代付支付状态查询**
 **一般发起时间在代付发起之后的2-3分钟之后进行查询，频率为5分钟一次请求**
 
 **请求参数**
 |参数值|参数名|类型|是否必填|说明|
 | ------------ | ------------ | ------------ | ------------ | ------------ |
-|sign_type|签名方式|String|Y|MD5不参与签名|
 |sign|签名|String|Y|不参与签名|
 |mch_id|商户代码|String|Y|平台分配唯一|
 |mch_transferId|商家转账单号|String|Y|代付使用的转账单号|
 
-**请求参数签名串(如果非必填参数，只要提交的也要参与签名):**
-mch_id=123123666&mch_transferId=20190701170443&key=xxxxx
+**请求参数签名源串**
+mch_id=MTMxMTcyMjEx&mch_transferId=20201201113319&key=af9b1992d9b34a9abd8bb5ce2595f2c8
+
+**请求参数示例**
+
+```
+{sign=1dd9587d0265263f4b52888349bdf1fa, mch_id=MTMxMTcyMjEx, mch_transferId=20201201113319}
+
+```
 
 **代付查询同步响应返回 json 数据**
 |参数值|参数名|类型|是否必填|说明|
 | ------------ | ------------ | ------------ | ------------ | ------------ |
-|respCode|响应状态|String|Y|SUCCESS：响应成功 FAIL:响应失败|
-|errorMsg|响应失败原因|String|Y|响应成功时为 null|
+|code|响应码|String|Y|SUCCESS：响应成功,FAIL:响应失败|
+|message|响应信息|String|Y|响应信息|
 |以下参数只有响应成功才有值|
 |mchId|商户号|String|Y|
 |merTransferId|商家转账单号|String|Y|
@@ -267,7 +272,6 @@ mch_id=123123666&mch_transferId=20190701170443&key=xxxxx
 |tradeResult|业务结果|String|Y|0:申请成功<br/>1:转账成功<br/>2:转账失败<br/>3:转账拒绝<br/>4:处理中|
 |applyDate|申请时间|String|Y|
 |tradeNo|平台转账单号|String|Y|
-|signType|签名方式|String|Y|MD5不参与签名|
 |sign|签名|String|Y|不参与签名|
 
 **例如，返回数据**
@@ -275,44 +279,50 @@ mch_id=123123666&mch_transferId=20190701170443&key=xxxxx
  
  ``` 
  {
-  "mchId": "123123666",
-  "mchTransferId": "20190701170443",
-  "transferAmount": 50,
-  "applyDate": "2019-07-01 17:04:43",
-  "respCode": "SUCCESS",
-  "tradeResult": 1,
-  "tradeNo": "8800000",
-  "signType": "MD5",
-  "sign": "d95e221325baaaf16396f323f40b7627",
-  "errorMsg": null
+  "mchId": "MTMxMTcyMjEx",
+  "mchTransferId": "20201201113319",
+  "transferAmount": 20.00,
+  "applyDate": "2023-08-23 11:33:59",
+  "code": "SUCCESS",
+  "tradeResult": 0,
+  "tradeNo": "41350002109",
+  "sign": "5290906b5c74c8618e4284e006ced5a7",
+  "message": query success
 } 
 
  ```
 
-# 余额查询
-**查询余额请求地址:**
-**请求方式**
-- POST
+**代付查询签名校验源串示例：**
+applyDate=2023-08-23 11:33:59&code=SUCCESS&mchId=MTMxMTcyMjEx&mchTransferId=20201201113319&message=query success&tradeNo=41350002109&tradeResult=0&transferAmount=20.00&key=af9b1992d9b34a9abd8bb5ce2595f2c8
 
-**Header：**
-|参数名|必选|类型|说明|
-| ------------ | ------------ | ------------ | ------------ | ------------ |
-|Content-Type|是|string |application/x-www-form-urlencoded|
+# 余额查询
+**接口请求地址：/query/account**
+
+**请求方式：POST**
+
+**请求头：application/x-www-form-urlencoded**
 
 **请求参数**
 |参数值|参数名|类型|是否必填|说明|
 | ------------ | ------------ | ------------ | ------------ | ------------ |
-|sign_type|签名方式|String|Y|固定值MD5，不参与签名|
 |sign|签名|String|Y|不参与签名|
 |mch_id|商户代码|String|Y|平台分配唯一|
 
-**代付请求同步响应返回 json 数据**
+**请求参数签名源串**
+mch_id=MTMxMTcyMjEx&key=af9b1992d9b34a9abd8bb5ce2595f2c8
+
+**请求参数示例**
+```
+{sign=4c3c55186bd3cea017e54ba0f2d3ebef, mch_id=MTMxMTcyMjEx}
+
+```
+
+**余额查询请求同步响应返回 json 数据**
 |参数值|参数名|类型|是否必填|说明|
 | ------------ | ------------ | ------------ | ------------ | ------------ |
-|respCode|响应状态|String|Y|SUCCESS：响应成功 FAIL:响应失败|
-|errorMsg|响应失败原因|String|Y|响应成功时为 null|
+|code|响应状态|String|Y|SUCCESS：响应成功,FAIL:响应失败|
+|message|响应信息|String|Y|响应信息|
 |以下参数只有响应成功才有值|
-|signType|签名方式|String|Y|固定值 MD5，不参与签名|
 |sign|签名|String|Y|不参与签名|
 |mchId|商家号|String|Y|平台唯一分配|
 |amount|总金额|String|Y|商户总金额|
@@ -335,7 +345,5 @@ mch_id=123123666&mch_transferId=20190701170443&key=xxxxx
 
  ```
 
-
-
-
-
+**余额查询签名校验源串示例：**
+amount=11560.00&availableAmount=10916.00&code=SUCCESS&frozenAmount=644.00&mchId=MTMxMTcyMjEx&message=query success&key=af9b1992d9b34a9abd8bb5ce2595f2c8

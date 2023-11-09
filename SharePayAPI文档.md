@@ -10,16 +10,16 @@
 **加密示例**
 
 **加密前串排序如下：**
-goods_name=test&mch_id=400002002&mch_order_no=1671181335607&notify_url=http://www.baidu.com/&order_date=2022-12-16 17:02:13&pay_type=122&trade_amount=200&version=1.0&key=a3a0b75ae9964c7ab08d8b8125cb6715
+goods_name=test&mch_id=MTMxMTcyMjEx&mch_order_no=AA20230411130974&mch_return_msg=test&notify_url=https://localhost:8080/notify&order_date=2023-04-13 13:09:00&page_url=https://wwww.baidu.com&pay_type=101&trade_amount=100&key=af9b1992d9b34a9abd8bb5ce2595f2c8
 
 
 
 **加密结果：**
-9f8e1c5bb238c3fc03b656ef47bef874
+219b5ab1d55c331110bb51bc80196b32
 
 
 # 代收下单
-**交易请求地址：**
+**接口请求地址：/pay/create**
 
 **请求方式**
 - POST
@@ -30,14 +30,9 @@ goods_name=test&mch_id=400002002&mch_order_no=1671181335607&notify_url=http://ww
 |Content-Type|是|string |application/x-www-form-urlencoded|
 
 
-**需要直接跳转付款页面，不需要填 version 用post from的形式请求**
-**需要返回json数据，务必填上 version=1.0，用curl形式请求**
-
-
 **参数定义如下**
 |参数值|参数名|类型|是否必填|说明|
 | ------------ | ------------ | ------------ | ------------ | ------------ |
-|version|版本号|String|N|需同步返回JSON 必填，固定值 1.0|
 |mch_id|商户号|String|Y|平台分配唯一|
 |notify_url|异步通知地址|String|Y|不超过 200 字节,支付成功后发起,不能携带参数|
 |page_url|同步跳转地址|String|N|不超过 200 字节,支付成功后跳转地址,不能携带参数|
@@ -49,15 +44,14 @@ goods_name=test&mch_id=400002002&mch_order_no=1671181335607&notify_url=http://ww
 |goods_name|商品名称|String|Y|不超过 50 字节|
 |mch_return_msg|透传参数|String|N|不超过200字节|
 |payer_phone|手机号码|String|N|付款人手机号码,肯尼亚代收必填(手机号前需加上国际区号,例:254798371123|
-|sign_type|签名方式|String|Y|固定值 MD5，不参与签名|
 |sign|签名|String|Y|不参与签名|
 
 **请求参数签名串（bank_code只有网银通道才需要，其他通道一定不能填）:**
-goods_name=test&mch_id=977977111&mch_order_no=20210422130900&mch_return_msg=test&notify_url=http://mll168.natapp1.cc/paytest/localhostB2C&H5/Notify_Url.jsp&order_date=2021-04-22 13:09:00&page_url=https://wwww.baidu.com&pay_type=101&trade_amount=100&version=1.0&key=xxx
+goods_name=test&mch_id=MTMxMTcyMjEx&mch_order_no=AA20230411130974&mch_return_msg=test&notify_url=https://localhost:8080/notify&order_date=2023-04-13 13:09:00&page_url=https://wwww.baidu.com&pay_type=101&trade_amount=100&key=af9b1992d9b34a9abd8bb5ce2595f2c8
 
 **请求参数：**
 参数为空不参与签名也不需要提交该参数
-{goods_name=test, mch_id=977977111, mch_order_no=20210422130900, mch_return_msg=test, notify_url=http://mll168.natapp1.cc/paytest/localhostB2C&H5/Notify_Url.jsp, order_date=2021-04-22 13:09:00, page_url=https://wwww.baidu.com, pay_type=101, sign=c387149b46ccf169d83b2a16b2ce1755, sign_type=MD5, trade_amount=100, version=1.0}
+{goods_name=test, mch_id=MTMxMTcyMjEx, mch_order_no=AA20230411130974, mch_return_msg=test, notify_url=https://localhost:8080/notify, order_date=2023-04-13 13:09:00, page_url=https://wwww.baidu.com, pay_type=101, sign=219b5ab1d55c331110bb51bc80196b32, trade_amount=100}
 
 **同步返回**
 |参数值|参数名|类型|是否必填|说明|
@@ -98,7 +92,7 @@ goods_name=test&mch_id=977977111&mch_order_no=20210422130900&mch_return_msg=test
 
 
 **同步响应签名验证源串形式：**
-mchId=123456789&mchOrderNo=2021-04-13 17:32:28&orderDate=2021-04-13 17:32:28&orderNo=300001033&oriAmount=100&payInfo=https://www.baidu.com&respCode=SUCCESS&tradeAmount=100&tradeMsg=request success&tradeResult=1&key=xxx
+code=SUCCESS&mchId=MTMxMTcyMjEx&mchOrderNo=20231103212029062373&message=request success&orderDate=2023-11-03 21:20:29&orderNo=3000004773&payUrl=https://api-india.deshengpay.vip/gataway/confirm/580215/3000004773&tradeAmount=101&tradeResult=1&key=af9b1992d9b34a9abd8bb5ce2595f2c8
 
 **注1：(xxx为代收密钥，在商户后台-商户信息可以获取到)**
 **注2:（参数为空不参与签名也不需要提交该参数）**

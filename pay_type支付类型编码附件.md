@@ -14,9 +14,6 @@
 | YX_BRL_IN | 巴西游戏 |
 | YX_INR_IN | 印度游戏 |
 | YX_MXN_IN | 墨西哥游戏 |
-| OVO_IDR_IN | 印尼OVO电子钱包
-|
-| QRIS_IDR_IN | 印尼QRIS扫码
-|
-| VAB2C_IDR_IN | 印尼VA网银B2C
-|
+| OVO_IDR_IN | 印尼OVO电子钱包|
+| QRIS_IDR_IN | 印尼QRIS扫码|
+| VAB2C_IDR_IN | 印尼VA网银B2C|

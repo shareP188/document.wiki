@@ -17,3 +17,4 @@
 | OVO_IDR_IN | 印尼OVO电子钱包|
 | QRIS_IDR_IN | 印尼QRIS扫码|
 | VAB2C_IDR_IN | 印尼VA网银B2C|
+| B2C_KRW_IN | 韩国网银 |
